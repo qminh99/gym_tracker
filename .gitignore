@@ -5,3 +5,8 @@ dist
 .env*
 .vercel/
 public/[012].webp
+
+firebase-debug*.log
+firestore-debug*.log
+.firebase/
+ui-debug*.log

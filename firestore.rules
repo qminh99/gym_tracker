@@ -1,0 +1,18 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/journal/{id} {
+      function owner() {
+        return request.auth != null && request.auth.uid == uid
+          && request.auth.token.email_verified == true
+          && request.auth.token.email.matches('.*@gmail[.]com');
+      }
+      allow read, delete: if owner();
+      allow create, update: if owner()
+        && (id in ['profile', 'active', 'plans'] || id.matches('session-[0-9]+'))
+        && request.resource.data.keys().hasOnly(['value'])
+        && request.resource.data.value is string
+        && request.resource.data.value.size() < 500000;
+    }
+  }
+}

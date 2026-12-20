@@ -1242,3 +1242,41 @@ dialog {
     height: 36px;
   }
 }
+.account-button span {
+  max-width: 110px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.account-button {
+  padding: 0 10px;
+  min-width: 44px;
+}
+@media (max-width: 1030px) and (min-width: 801px), (max-width: 359px) {
+  .account-button span {
+    display: none;
+  }
+}
+.account {
+  overflow-wrap: anywhere;
+}
+.account label:has([type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.92rem;
+  min-height: 44px;
+}
+.account input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.sync-note {
+  text-align: center;
+  font-size: 0.9rem;
+  background: var(--light);
+  padding: 7px;
+}

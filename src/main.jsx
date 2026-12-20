@@ -5,6 +5,7 @@ import {
   History,
   ChartNoAxesColumn,
   Settings,
+  UserRound,
   CalendarDays,
   ArrowRight,
   ChevronRight,
@@ -19,8 +20,6 @@ import {
   Target,
 } from "lucide-react";
 import {
-  defaults,
-  migrate,
   label,
   goal,
   showSet,
@@ -43,7 +42,7 @@ const tabs = [
   ["Lịch sử", History],
   ["Tiến độ", ChartNoAxesColumn],
 ];
-const storage = "replog-v1";
+import { Accounts } from "./Accounts";
 function Sheet({ title, close, children }) {
   const ref = useRef();
   React.useLayoutEffect(() => {
@@ -579,34 +578,19 @@ function Workout({ active, history, change, show }) {
     </>
   );
 }
-function App() {
-  const [data, setData] = useState(() => {
-    try {
-      return migrate(JSON.parse(localStorage.getItem(storage)));
-    } catch {
-      return { ...defaults, readFailed: true };
-    }
-  });
+function App({ data, patch, error, account, openAccount }) {
   const { plans, active, history } = data;
   const [page, go] = useState(active && !active.pausedAt ? 3 : 0),
     [day, select] = useState(dateKey()),
     [modal, show] = useState(null),
-    [query, search] = useState(""),
-    [error, warn] = useState(false);
+    [query, search] = useState("");
   const close = () => show(null);
-  const patch = (o) => setData({ ...data, ...o });
   useEffect(() => {
-    if (data.readFailed) {
-      warn(true);
-      return;
+    if (page === 3 && !active) {
+      go(0);
+      show(null);
     }
-    try {
-      localStorage.setItem(storage, JSON.stringify(data));
-      warn(false);
-    } catch {
-      warn(true);
-    }
-  }, [data]);
+  }, [active, page]);
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [page]);
@@ -683,6 +667,7 @@ function App() {
       {body}
     </Sheet>
   );
+  if (page === 3 && !active) return null;
   const today = day === dateKey();
   const calendar = (
     <Activity history={history} open={(s) => show({ log: s })} />
@@ -714,13 +699,23 @@ function App() {
                 </button>
               ))}
             </nav>
-            <button
-              aria-label="Cài đặt"
-              className="icon"
-              onClick={() => show("settings")}
-            >
-              <Settings />
-            </button>
+            <div className="flex items-center">
+              <button
+                className="link account-button"
+                aria-label="Tài khoản"
+                onClick={openAccount}
+              >
+                <UserRound />
+                <span>{account || "Đăng nhập"}</span>
+              </button>
+              <button
+                aria-label="Cài đặt"
+                className="icon"
+                onClick={() => show("settings")}
+              >
+                <Settings />
+              </button>
+            </div>
           </div>
         </header>
       )}
@@ -885,9 +880,20 @@ function App() {
               <Pencil />
               Chỉnh sửa mẫu tập
             </button>
+            <button
+              className="link"
+              onClick={() => {
+                close();
+                openAccount();
+              }}
+            >
+              <UserRound />
+              Tài khoản
+            </button>
             <p>
-              Dữ liệu được lưu trong trình duyệt trên thiết bị này. Xoá dữ liệu
-              trang web sẽ xoá nhật ký tập.
+              {account
+                ? "Nhật ký đồng bộ theo tài khoản."
+                : "Bạn đang dùng chế độ khách. Nhật ký chỉ lưu trong trình duyệt này."}
             </p>
             <h3>Cài RepLog</h3>
             <p>
@@ -1021,6 +1027,7 @@ function App() {
           </>,
         )}
       {modal?.remove != null &&
+        active?.items[modal.remove] &&
         sheet(
           "Bỏ " + active.items[modal.remove].name + "?",
           <>
@@ -1127,4 +1134,6 @@ function App() {
     </>
   );
 }
-createRoot(document.getElementById("root")).render(<App />);
+createRoot(document.getElementById("root")).render(
+  <Accounts App={App} Sheet={Sheet} />,
+);
