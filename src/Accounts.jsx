@@ -3,11 +3,9 @@ import {
   onAuthStateChanged,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
-  signOut,
   setPersistence,
   browserSessionPersistence,
   browserLocalPersistence,
-  sendEmailVerification,
   sendPasswordResetEmail,
   updateProfile,
 } from "firebase/auth";
@@ -35,7 +33,6 @@ const titles = {
   login: "Đăng nhập",
   create: "Tạo tài khoản",
   reset: "Quên mật khẩu",
-  verify: "Xác minh Gmail",
 };
 const messages = {
   "auth/network-request-failed": "Hãy kiểm tra kết nối mạng và thử lại.",
@@ -60,12 +57,11 @@ export function Accounts({ App, Sheet }) {
       onAuthStateChanged(auth, (u) => {
         setUser(u);
         if (!u) setEmail("");
-        change(u && !u.emailVerified ? "verify" : null);
+        change(null);
       }),
     [],
   );
-  const verify = mode === "verify",
-    create = mode === "create",
+  const create = mode === "create",
     reset = mode === "reset";
   async function run(action) {
     setBusy(true);
@@ -103,14 +99,12 @@ export function Accounts({ App, Sheet }) {
 
       if (create) {
         await updateProfile(u, { displayName: form.get("name").trim() });
-        await sendEmailVerification(u);
-        say("Đã gửi email. Bạn có thể kiểm tra cả thư rác.");
       }
     });
   }
   const loading = <main className="wrap narrow">Đang mở nhật ký…</main>;
-  if (user === undefined) return loading;
-  if (user?.emailVerified && !verify)
+  if (user === undefined || (user && busy)) return loading;
+  if (user)
     return (
       <Suspense fallback={loading}>
         <Journal key={user.uid} {...{ App, Sheet, user }} />
@@ -118,7 +112,7 @@ export function Accounts({ App, Sheet }) {
     );
   return (
     <>
-      <Guest App={App} openAccount={() => change(user ? "verify" : "login")} />
+      <Guest App={App} openAccount={() => change("login")} />
       {mode && (
         <Sheet
           title={titles[mode]}
@@ -127,136 +121,88 @@ export function Accounts({ App, Sheet }) {
           }}
         >
           <div className="account">
-            {verify ? (
-              <>
-                <p>
-                  Mở liên kết xác minh gửi tới <strong>{user.email}</strong>,
-                  rồi quay lại đây để đồng bộ nhật ký. Trong lúc chờ, bạn vẫn có
-                  thể tập ở chế độ khách.
-                </p>
-                <button
-                  className="primary w-full"
-                  disabled={busy}
-                  onClick={() =>
-                    run(async () => {
-                      await user.reload();
-                      if (!user.emailVerified)
-                        return say("Gmail chưa được xác minh.");
-                      await user.getIdToken(true);
-                      change(null);
-                    })
-                  }
-                >
-                  Tôi đã xác minh
-                </button>
-                <button
-                  className="link"
-                  disabled={busy}
-                  onClick={() =>
-                    run(async () => {
-                      await sendEmailVerification(user);
-                      say("Đã gửi lại email xác minh.");
-                    })
-                  }
-                >
-                  Gửi lại email
-                </button>
-                <button
-                  disabled={busy}
-                  onClick={() =>
-                    run(() => {
-                      localStorage.removeItem("replog-personal");
-                      return signOut(auth);
-                    })
-                  }
-                >
-                  Đăng xuất
-                </button>
-              </>
-            ) : (
-              <form onSubmit={submit}>
-                <p>
-                  {reset
-                    ? "Nhập Gmail đã đăng ký để nhận liên kết đặt lại mật khẩu."
-                    : "Đồng bộ buổi tập, lịch sử và mẫu tập trên các thiết bị."}
-                </p>
-                {create && (
-                  <label>
-                    Tên hiển thị
-                    <input
-                      required
-                      name="name"
-                      maxLength={40}
-                      autoComplete="nickname"
-                    />
-                  </label>
-                )}
+            <form onSubmit={submit}>
+              <p>
+                {reset
+                  ? "Nhập Gmail đã đăng ký để nhận liên kết đặt lại mật khẩu."
+                  : "Đồng bộ buổi tập, lịch sử và mẫu tập trên các thiết bị."}
+              </p>
+              {create && (
                 <label>
-                  Gmail
+                  Tên hiển thị
                   <input
-                    type="email"
-                    autoComplete="username"
                     required
-                    value={email}
-                    placeholder="ban@gmail.com"
-                    onChange={(e) => setEmail(e.target.value)}
+                    name="name"
+                    maxLength={40}
+                    autoComplete="nickname"
                   />
                 </label>
-                {!reset && (
-                  <>
-                    <label>
-                      Mật khẩu RepLog
-                      <input
-                        key={mode}
-                        type="password"
-                        required
-                        name="password"
-                        minLength={create ? 8 : 1}
-                        autoComplete={
-                          create ? "new-password" : "current-password"
-                        }
-                        placeholder={create ? "Ít nhất 8 ký tự" : ""}
-                      />
-                    </label>
-                    {create && (
-                      <small>
-                        Đặt mật khẩu riêng cho RepLog. Không nhập mật khẩu
-                        Google.
-                      </small>
-                    )}
-                    <label>
-                      <input name="remember" type="checkbox" />
-                      Ghi nhớ trên máy cá nhân
-                    </label>
+              )}
+              <label>
+                Gmail
+                <input
+                  type="email"
+                  autoComplete="username"
+                  required
+                  value={email}
+                  placeholder="ban@gmail.com"
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </label>
+              {!reset && (
+                <>
+                  <label>
+                    Mật khẩu RepLog
+                    <input
+                      key={mode}
+                      type="password"
+                      required
+                      name="password"
+                      minLength={create ? 8 : 1}
+                      autoComplete={
+                        create ? "new-password" : "current-password"
+                      }
+                      placeholder={create ? "Ít nhất 8 ký tự" : ""}
+                    />
+                  </label>
+                  {create && (
                     <small>
-                      Trên máy mượn, bỏ chọn và đăng xuất khi tập xong.
+                      Dùng Gmail của bạn để có thể đặt lại mật khẩu. Chọn mật
+                      khẩu riêng cho RepLog.
                     </small>
-                  </>
-                )}
-                <button className="primary w-full mt-5" disabled={busy}>
-                  {busy ? "Đang xử lý…" : reset ? "Gửi liên kết" : titles[mode]}
+                  )}
+                  <label>
+                    <input name="remember" type="checkbox" />
+                    Ghi nhớ trên máy cá nhân
+                  </label>
+                  <small>
+                    Trên máy mượn, bỏ chọn và đăng xuất khi tập xong.
+                  </small>
+                </>
+              )}
+              <button className="primary w-full mt-5" disabled={busy}>
+                {busy ? "Đang xử lý…" : reset ? "Gửi liên kết" : titles[mode]}
+              </button>
+              <div className="row">
+                <button
+                  type="button"
+                  disabled={busy}
+                  className="link"
+                  onClick={() => change(create || reset ? "login" : "create")}
+                >
+                  {create || reset ? "Quay lại đăng nhập" : "Tạo tài khoản"}
                 </button>
-                <div className="row">
+                {mode === "login" && (
                   <button
                     type="button"
                     disabled={busy}
-                    className="link"
-                    onClick={() => change(create || reset ? "login" : "create")}
+                    onClick={() => change("reset")}
                   >
-                    {create || reset ? "Quay lại đăng nhập" : "Tạo tài khoản"}
+                    Quên mật khẩu?
                   </button>
-                  {mode === "login" && (
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => change("reset")}
-                    >
-                      Quên mật khẩu?
-                    </button>
-                  )}
-                </div>
-              </form>
-            )}
+                )}
+              </div>
+            </form>
             {notice && <p role="status">{notice}</p>}
           </div>
         </Sheet>

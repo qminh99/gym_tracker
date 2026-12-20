@@ -21,7 +21,7 @@ Lịch hiển thị ba tháng, mỗi hàng bắt đầu từ thứ hai. Chạm c
 
 ## Tài khoản và đồng bộ
 
-Chọn Đăng nhập → Tạo tài khoản, nhập Gmail và đặt mật khẩu riêng cho RepLog. Mở liên kết xác minh trong Gmail rồi quay lại chọn Tôi đã xác minh. Vào Tài khoản → Nhập vào tài khoản trên trình duyệt từng ghi tập để sao chép nhật ký khách. Bản khách vẫn còn trên máy. Các buổi trùng thời điểm bắt đầu được bỏ qua.
+Chọn Đăng nhập → Tạo tài khoản, nhập Gmail và đặt mật khẩu riêng cho RepLog. Bạn sẽ đăng nhập ngay sau khi đăng ký. Hãy dùng Gmail của mình để có thể đặt lại mật khẩu. Vào Tài khoản → Nhập vào tài khoản trên trình duyệt từng ghi tập để sao chép nhật ký khách. Bản khách vẫn còn trên máy. Các buổi trùng thời điểm bắt đầu được bỏ qua.
 
 Buổi đang tập, lịch sử và mẫu tập đồng bộ qua Firestore. Nếu hai máy cùng sửa một buổi, lần ghi sau có thể thay thế lần trước. Trên máy cá nhân, chọn Ghi nhớ để có bộ nhớ đệm ngoại tuyến. Trên máy mượn, dùng cửa sổ riêng tư, bỏ chọn Ghi nhớ, đợi Đã đồng bộ và đăng xuất trước khi đóng.
 

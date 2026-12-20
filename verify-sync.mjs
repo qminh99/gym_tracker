@@ -49,14 +49,6 @@ async function api(method, body) {
   assert(res.ok, method);
   return res.json();
 }
-async function verify(address) {
-  const { oobCodes } = await (
-    await fetch(emulator + "/emulator/v1/projects/demo-replog/oobCodes")
-  ).json();
-  const code = oobCodes.find((c) => c.email === address);
-  assert(code);
-  await api("update", { oobCode: code.oobCode });
-}
 try {
   const a = await device();
   await a.locator(".plan").first().click();
@@ -65,7 +57,11 @@ try {
   await button(a, "Hoàn thành");
   await button(a, "Lưu buổi tập");
   await login(a, true);
-  await a.getByText(/Đã gửi email/).waitFor();
+  await a.getByText("Demo", { exact: true }).waitFor();
+  const { oobCodes } = await (
+    await fetch(emulator + "/emulator/v1/projects/demo-replog/oobCodes")
+  ).json();
+  assert(!oobCodes.some((code) => code.email === email));
   const creds = { email, password, returnSecureToken: true };
   const unverified = await api("signInWithPassword", creds);
   const path =
@@ -79,10 +75,7 @@ try {
       })
     ).status;
   assert.equal(await access(), 403);
-  assert.equal(await access(unverified.idToken), 403);
-  await verify(email);
-  await button(a, "Tôi đã xác minh");
-  await a.getByText("Demo", { exact: true }).waitFor();
+  assert.equal(await access(unverified.idToken), 200);
   await button(a, "Tài khoản");
   await a.getByText(/Đã đồng bộ · 0 buổi tập/).waitFor();
   await button(a, "Nhập vào tài khoản");
@@ -111,22 +104,10 @@ try {
   assert.equal(await b.evaluate(() => localStorage.getItem("replog-v1")), null);
   const other = { ...creds, email: "other" + email };
   const second = await api("signUp", other);
-  await api("sendOobCode", {
-    idToken: second.idToken,
-    requestType: "VERIFY_EMAIL",
-  });
-  await verify(other.email);
-  assert.equal(
-    await access((await api("signInWithPassword", other)).idToken),
-    403,
-  );
-  assert.equal(
-    await access((await api("signInWithPassword", creds)).idToken),
-    200,
-  );
+  assert.equal(await access(second.idToken), 403);
   assert.deepEqual(errors, []);
   console.log(
-    "PASS registration, verification, session reload, live sets, history, logout, access isolation",
+    "PASS instant registration without email, session reload, live sets, history, logout, access isolation",
   );
 } finally {
   console.log(errors);

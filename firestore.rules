@@ -4,7 +4,6 @@ service cloud.firestore {
     match /users/{uid}/journal/{id} {
       function owner() {
         return request.auth != null && request.auth.uid == uid
-          && request.auth.token.email_verified == true
           && request.auth.token.email.matches('.*@gmail[.]com');
       }
       allow read, delete: if owner();
