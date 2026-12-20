@@ -1,5 +1,7 @@
 # RepLog
 
+[Mở RepLog trên GitHub Pages](https://qminh99.github.io/gym_tracker/). Mỗi lần đẩy lên nhánh `main`, GitHub Actions tự build và triển khai thư mục `dist`. Các thay đổi trên localhost và nhật ký trên từng thiết bị được lưu riêng.
+
 Chạy `npm ci` rồi `npm run dev` để phát triển. Dùng `npm run build` và `npm run preview -- --host 127.0.0.1` để chạy bản PWA tại http://127.0.0.1:43187. Khi bản preview đang chạy, chạy `npm test` với Google Chrome đã cài để thử luồng ghi tập và tải lại ngoại tuyến trong hồ sơ tạm.
 
 Để cài trên điện thoại, phục vụ nội dung thư mục `dist` tại thư mục gốc của một website HTTPS. Mở trang khi có mạng lần đầu. Trên Safari của iPhone, dùng Chia sẻ → Thêm vào Màn hình chính. Trên Chrome Android, dùng menu cài đặt ứng dụng.
