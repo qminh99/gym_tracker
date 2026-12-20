@@ -9,7 +9,7 @@ import {
   sendPasswordResetEmail,
   updateProfile,
 } from "firebase/auth";
-import { auth } from "./firebase";
+import { profiles } from "./firebase";
 import { storage, readLocal } from "./local";
 const Journal = lazy(() => import("./Journal"));
 
@@ -43,7 +43,10 @@ const messages = {
   "auth/user-not-found": "Gmail hoặc mật khẩu chưa đúng.",
 };
 export function Accounts({ App, Sheet }) {
-  const [user, setUser] = useState(),
+  const [users, setUsers] = useState([undefined, undefined]),
+    [selected, select] = useState(() =>
+      Number(sessionStorage.getItem("replog-selected")) === 1 ? 1 : 0,
+    ),
     [mode, setMode] = useState(null),
     [email, setEmail] = useState(""),
     [busy, setBusy] = useState(false),
@@ -52,15 +55,29 @@ export function Accounts({ App, Sheet }) {
     setMode(m);
     say("");
   };
-  useEffect(
-    () =>
+  useEffect(() => {
+    const stops = profiles.map(({ auth }, index) =>
       onAuthStateChanged(auth, (u) => {
-        setUser(u);
-        if (!u) setEmail("");
-        change(null);
+        setUsers((previous) =>
+          previous.map((old, i) => (i === index ? u : old)),
+        );
       }),
-    [],
-  );
+    );
+    return () => stops.forEach((stop) => stop());
+  }, []);
+  const index = users[selected] ? selected : 1 - selected;
+  const user = users[index];
+  const other = users[1 - index];
+  const target = user ? 1 - index : 0;
+  function switchTo(next) {
+    sessionStorage.setItem("replog-selected", String(next));
+    select(next);
+    change(null);
+    setEmail("");
+  }
+  useEffect(() => {
+    if (!busy && users.every(Boolean)) change(null);
+  }, [users, busy]);
   const create = mode === "create",
     reset = mode === "reset";
   async function run(action) {
@@ -80,14 +97,18 @@ export function Accounts({ App, Sheet }) {
     const address = email.trim().toLowerCase();
     if (!/^[^@\s]+@gmail\.com$/.test(address))
       return say("Hãy dùng địa chỉ @gmail.com.");
+    const { auth, key } = profiles[target];
     await run(async () => {
       if (reset) {
         await sendPasswordResetEmail(auth, address);
         return say("Nếu tài khoản tồn tại, hãy mở Gmail để đặt lại mật khẩu.");
       }
+      if (users.some((u) => u?.email?.toLowerCase() === address))
+        return say("Hồ sơ này đã đăng nhập. Hãy dùng Gmail khác.");
+      if (auth.currentUser) return say("Hồ sơ này đang được sử dụng.");
       const remember = form.has("remember");
-      if (!remember) localStorage.removeItem("replog-personal");
-      else localStorage.setItem("replog-personal", "yes");
+      if (!remember) localStorage.removeItem(key);
+      else localStorage.setItem(key, "yes");
       await setPersistence(
         auth,
         remember ? browserLocalPersistence : browserSessionPersistence,
@@ -97,25 +118,41 @@ export function Accounts({ App, Sheet }) {
         : signInWithEmailAndPassword;
       const { user: u } = await login(auth, address, form.get("password"));
 
+      switchTo(target);
       if (create) {
         await updateProfile(u, { displayName: form.get("name").trim() });
       }
     });
   }
   const loading = <main className="wrap narrow">Đang mở nhật ký…</main>;
-  if (user === undefined || (user && busy)) return loading;
-  if (user)
-    return (
-      <Suspense fallback={loading}>
-        <Journal key={user.uid} {...{ App, Sheet, user }} />
-      </Suspense>
-    );
+  if (users.includes(undefined) || (busy && !mode)) return loading;
   return (
     <>
-      <Guest App={App} openAccount={() => change("login")} />
+      {user ? (
+        <Suspense fallback={loading}>
+          <Journal
+            key={user.uid}
+            {...{ App, Sheet, user, other }}
+            profile={profiles[index]}
+            addProfile={() => {
+              setEmail("");
+              change("login");
+            }}
+            switchProfile={() => {
+              if (
+                other &&
+                profiles[1 - index].auth.currentUser?.uid === other.uid
+              )
+                switchTo(1 - index);
+            }}
+          />
+        </Suspense>
+      ) : (
+        <Guest App={App} openAccount={() => change("login")} />
+      )}
       {mode && (
         <Sheet
-          title={titles[mode]}
+          title={user && mode === "login" ? "Thêm hồ sơ" : titles[mode]}
           close={() => {
             if (!busy) change(null);
           }}
@@ -125,7 +162,9 @@ export function Accounts({ App, Sheet }) {
               <p>
                 {reset
                   ? "Nhập Gmail đã đăng ký để nhận liên kết đặt lại mật khẩu."
-                  : "Đồng bộ buổi tập, lịch sử và mẫu tập trên các thiết bị."}
+                  : user
+                    ? "Đăng nhập bằng Gmail khác để chuyển nhanh giữa hai hồ sơ trên máy này."
+                    : "Đồng bộ buổi tập, lịch sử và mẫu tập trên các thiết bị."}
               </p>
               {create && (
                 <label>

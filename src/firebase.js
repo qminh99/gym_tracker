@@ -8,7 +8,7 @@ import {
 
 export const demo =
   import.meta.env.DEV && import.meta.env.VITE_USE_EMULATORS === "true";
-export const app = initializeApp(
+const app = initializeApp(
   demo
     ? { projectId: "demo-replog", apiKey: "demo-key", appId: "demo-replog" }
     : {
@@ -18,18 +18,29 @@ export const app = initializeApp(
         authDomain: "gym-tracker-ca1d2.firebaseapp.com",
       },
 );
-export function personalDevice() {
-  try {
-    return localStorage.getItem("replog-personal") === "yes";
-  } catch {
-    return false;
-  }
+
+// Keep the default app and storage key so existing sessions survive the update.
+function profile(app, key) {
+  const remembered = () => {
+    try {
+      return localStorage.getItem(key) === "yes";
+    } catch {
+      return false;
+    }
+  };
+  const auth = initializeAuth(app, {
+    persistence: remembered()
+      ? browserLocalPersistence
+      : browserSessionPersistence,
+  });
+  auth.languageCode = "vi";
+  if (demo)
+    connectAuthEmulator(auth, "http://127.0.0.1:9099", {
+      disableWarnings: true,
+    });
+  return { app, auth, key, remembered };
 }
-export const auth = initializeAuth(app, {
-  persistence: personalDevice()
-    ? browserLocalPersistence
-    : browserSessionPersistence,
-});
-auth.languageCode = "vi";
-if (demo)
-  connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
+export const profiles = [
+  profile(app, "replog-personal"),
+  profile(initializeApp(app.options, "second"), "replog-personal-2"),
+];

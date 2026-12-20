@@ -378,7 +378,7 @@ function Editor({ plan, save, back, library, show }) {
     </form>
   );
 }
-function Workout({ active, history, change, show }) {
+function Workout({ active, history, change, show, account, openAccount }) {
   const update = (i, sets) =>
     change({
       ...active,
@@ -392,6 +392,16 @@ function Workout({ active, history, change, show }) {
           <ChevronLeft />
           Tạm dừng
         </button>
+        {account && (
+          <button
+            className="icon"
+            aria-label="Tài khoản"
+            title={account}
+            onClick={openAccount}
+          >
+            <UserRound />
+          </button>
+        )}
         <button className="primary" onClick={() => show("finish")}>
           Hoàn thành
         </button>
@@ -839,6 +849,8 @@ function App({ data, patch, error, account, openAccount }) {
         )}
         {page === 3 && (
           <Workout
+            account={account}
+            openAccount={openAccount}
             active={active}
             history={history}
             change={(active) => patch({ active })}

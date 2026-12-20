@@ -13,19 +13,25 @@ import {
   doc,
   connectFirestoreEmulator,
 } from "firebase/firestore";
-import { app, auth, demo, personalDevice } from "./firebase";
+import { demo } from "./firebase";
+import { ArrowLeftRight, UserPlus } from "lucide-react";
 import { defaults } from "./data";
 import { readLocal, importLocal } from "./local";
 
-function openJournal(uid) {
-  const personal = personalDevice();
-  const db = initializeFirestore(app, {
-    localCache: personal
-      ? persistentLocalCache({ tabManager: persistentMultipleTabManager() })
-      : memoryLocalCache(),
-  });
-  if (demo) connectFirestoreEmulator(db, "127.0.0.1", 8086);
-  return collection(db, "users", uid, "journal");
+const databases = new Map();
+function openJournal(profile, uid) {
+  const { app } = profile;
+  if (!databases.has(app)) {
+    const personal = profile.remembered();
+    const db = initializeFirestore(app, {
+      localCache: personal
+        ? persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+        : memoryLocalCache(),
+    });
+    if (demo) connectFirestoreEmulator(db, "127.0.0.1", 8086);
+    databases.set(app, db);
+  }
+  return collection(databases.get(app), "users", uid, "journal");
 }
 
 function unpack(snapshot) {
@@ -59,8 +65,16 @@ async function save(ref, before, after) {
   await batch.commit();
 }
 
-export default function Journal({ user, App, Sheet }) {
-  const [ref] = useState(() => openJournal(user.uid));
+export default function Journal({
+  user,
+  App,
+  Sheet,
+  profile,
+  other,
+  addProfile,
+  switchProfile,
+}) {
+  const [ref] = useState(() => openJournal(profile, user.uid));
   const [data, set] = useState(null),
     [pending, wait] = useState(false),
     [offline, cache] = useState(false);
@@ -106,9 +120,9 @@ export default function Journal({ user, App, Sheet }) {
       !window.confirm("Thay đổi chưa đồng bộ có thể bị mất. Vẫn đăng xuất?")
     )
       return;
-    const clear = personalDevice();
-    localStorage.removeItem("replog-personal");
-    await signOut(auth);
+    const clear = profile.remembered();
+    localStorage.removeItem(profile.key);
+    await signOut(profile.auth);
     if (clear) {
       try {
         await terminate(ref.firestore);
@@ -134,6 +148,34 @@ export default function Journal({ user, App, Sheet }) {
     : offline
       ? "Đang dùng bản lưu trên máy"
       : "Đã đồng bộ";
+  const chooser = other ? (
+    <button
+      className="switch-profile"
+      disabled={pending}
+      onClick={switchProfile}
+    >
+      <ArrowLeftRight />
+      <span>
+        Chuyển hồ sơ
+        <small>
+          {other.displayName ? other.displayName + " · " : ""}
+          {other.email}
+        </small>
+      </span>
+    </button>
+  ) : (
+    <button
+      className="link"
+      disabled={pending}
+      onClick={() => {
+        show(false);
+        addProfile();
+      }}
+    >
+      <UserPlus />
+      Thêm hồ sơ
+    </button>
+  );
   if (!data)
     return (
       <main className="wrap narrow">
@@ -143,6 +185,7 @@ export default function Journal({ user, App, Sheet }) {
               ? "Đang kết nối. Cần có mạng để tải nhật ký."
               : "Đang mở nhật ký…")}
         </p>
+        {other && chooser}
         <button onClick={logout}>Đăng xuất</button>
       </main>
     );
@@ -177,6 +220,7 @@ export default function Journal({ user, App, Sheet }) {
             <p>
               {status} · {data.history.length} buổi tập
             </p>
+            {chooser}
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
@@ -229,7 +273,7 @@ export default function Journal({ user, App, Sheet }) {
             )}
             {notice && <p role="status">{notice}</p>}
             <button className="danger w-full mt-5" onClick={logout}>
-              Đăng xuất
+              {other ? "Đăng xuất hồ sơ này" : "Đăng xuất"}
             </button>
           </div>
         </Sheet>

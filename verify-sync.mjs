@@ -105,9 +105,49 @@ try {
   const other = { ...creds, email: "other" + email };
   const second = await api("signUp", other);
   assert.equal(await access(second.idToken), 403);
+  // One remembered profile and one tab-only profile on the same device.
+  const switcher = a.getByRole("button", { name: /Chuyển hồ sơ/ });
+  await button(a, "Tài khoản");
+  assert.equal(await switcher.count(), 0);
+  await button(a, "Thêm hồ sơ");
+  const address = a.getByLabel("Gmail", { exact: true });
+  const secret = a.locator("input[type=password]");
+  await address.fill(email);
+  await secret.fill(password);
+  await button(a, "Đăng nhập");
+  await a.getByText(/Hồ sơ này đã đăng nhập/).waitFor();
+  await address.fill(other.email);
+  await secret.fill("wrong-password");
+  await button(a, "Đăng nhập");
+  await a.getByText(/mật khẩu chưa đúng/).waitFor();
+  await secret.fill(password);
+  await button(a, "Đăng nhập");
+  await a.getByText(other.email.split("@")[0], { exact: true }).waitFor();
+  await a.reload();
+  await button(a, "Tài khoản");
+  await a.getByText(/Đã đồng bộ · 0 buổi tập/).waitFor();
+  assert((await switcher.innerText()).includes(email));
+  await button(a, "Đóng");
+  await a.locator(".plan").nth(1).click();
+  await button(a, "Bắt đầu tập");
+  await button(a, "Xong set 1");
+  await button(a, "Tài khoản");
+  await switcher.click();
+  await a.getByText("Demo", { exact: true }).waitFor();
+  await button(a, "Tài khoản");
+  await a.getByText(/Đã đồng bộ · 2 buổi tập/).waitFor();
+  assert((await switcher.innerText()).includes(other.email));
+  await switcher.click();
+  await a.waitForSelector(".done");
+  await button(a, "Tài khoản");
+  await Promise.all([a.waitForEvent("load"), button(a, "Đăng xuất hồ sơ này")]);
+  await a.getByText("Demo", { exact: true }).waitFor();
+  await button(a, "Tài khoản");
+  await a.getByRole("button", { name: "Thêm hồ sơ" }).waitFor();
+  assert.equal(await switcher.count(), 0);
   assert.deepEqual(errors, []);
   console.log(
-    "PASS instant registration without email, session reload, live sets, history, logout, access isolation",
+    "PASS instant registration without email, session reload, live sets, history, logout, access isolation, profile switching",
   );
 } finally {
   console.log(errors);

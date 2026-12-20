@@ -25,6 +25,12 @@ Chọn Đăng nhập → Tạo tài khoản, nhập Gmail và đặt mật khẩ
 
 Buổi đang tập, lịch sử và mẫu tập đồng bộ qua Firestore. Nếu hai máy cùng sửa một buổi, lần ghi sau có thể thay thế lần trước. Trên máy cá nhân, chọn Ghi nhớ để có bộ nhớ đệm ngoại tuyến. Trên máy mượn, dùng cửa sổ riêng tư, bỏ chọn Ghi nhớ, đợi Đã đồng bộ và đăng xuất trước khi đóng.
 
+## Chuyển hồ sơ
+
+Vào Tài khoản → Thêm hồ sơ và đăng nhập bằng Gmail thứ hai. Khi cả hai tài khoản đã đăng nhập, vào Tài khoản → Chuyển hồ sơ để mở nhật ký còn lại. Trong lúc tập, dùng biểu tượng người ở giữa hai nút Tạm dừng và Hoàn thành. Đợi đồng bộ xong trước khi chuyển.
+
+Mỗi hồ sơ có lựa chọn Ghi nhớ riêng. Bất kỳ ai mở được phiên trình duyệt này đều có thể chuyển giữa hai hồ sơ đã đăng nhập. Trên thiết bị dùng chung, đăng xuất từng hồ sơ trước khi rời máy.
+
 ## Kiểm thử đồng bộ
 
 Dùng Firebase CLI với Java và Chrome. Chạy từng lệnh ở một cửa sổ dòng lệnh riêng.
