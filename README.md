@@ -1,0 +1,13 @@
+# RepLog
+
+Chạy `npm ci` rồi `npm run dev` để phát triển. Dùng `npm run build` và `npm run preview -- --host 127.0.0.1` để chạy bản PWA tại http://127.0.0.1:43187. Khi bản preview đang chạy, chạy `npm test` với Google Chrome đã cài để thử luồng ghi tập và tải lại ngoại tuyến trong hồ sơ tạm.
+
+Để cài trên điện thoại, phục vụ nội dung thư mục `dist` tại thư mục gốc của một website HTTPS. Mở trang khi có mạng lần đầu. Trên Safari của iPhone, dùng Chia sẻ → Thêm vào Màn hình chính. Trên Chrome Android, dùng menu cài đặt ứng dụng.
+
+Nhật ký chỉ lưu trong localStorage theo thiết bị, trình duyệt và địa chỉ trang (gồm cổng). Xoá dữ liệu trang sẽ xoá nhật ký. Chạm vào số của set để cuộn chọn tạ và rep. Tạ tăng theo nấc 1 kg. Mức tạ cũ được giữ nguyên trong lịch sử và làm tròn khi điền vào buổi mới. Mức tạ vừa chọn được điền vào các set sau còn trống. Với superset, chỉnh từng bài rồi đánh dấu cả vòng. Đánh dấu từng set đã xong, sau đó chọn Hoàn thành và Lưu buổi tập. Tên bài dùng để đối chiếu các lần tập, kể cả khi đổi mẫu. Đổi tên bài sẽ tạo một chuỗi theo dõi mới.
+
+## Tiến độ
+
+Chọn một trong sáu chỉ số để so sánh 7, 30, 90 hoặc 365 ngày gần nhất với kỳ liền trước. Kéo trên biểu đồ để xem số liệu đến từng ngày. Mỗi vòng superset tính là một set. Tổng rep tính cả hai bài trong vòng và cả hai bên đối với bài một bên. Khối lượng bằng kg × rep, loại tạ hỗ trợ và bài tính theo giây. Thời lượng tính từ lúc bắt đầu tới lúc lưu, trừ khoảng tạm dừng. Nếu thiếu thời lượng buổi cũ, tổng thời gian hiển thị dấu gạch ngang.
+
+Lịch hiển thị ba tháng, mỗi hàng bắt đầu từ thứ hai. Chạm chấm cam để xem các buổi của ngày đó.
