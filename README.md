@@ -1,10 +1,10 @@
 # RepLog
 
-[Mở RepLog trên Vercel](https://showupandwork.vercel.app/) · [Truy cập bản GitHub Pages cũ](https://qminh99.github.io/gym_tracker/)
+[Mở RepLog trên Vercel](https://showupandwork.vercel.app/)
 
 RepLog là ứng dụng ghi nhật ký tập gym bằng tiếng Việt. Bạn có thể chọn buổi tập theo lịch linh hoạt, đối chiếu từng set với lần tập trước và theo dõi tiến độ ngay cả khi mất mạng.
 
-Vercel tự triển khai nhánh `main`. GitHub Actions tiếp tục cập nhật bản Pages. Nhật ký khách trên Vercel, GitHub Pages và localhost được lưu riêng. Để xem lại các buổi đã ghi, mở đúng địa chỉ và trình duyệt đã dùng trước đó.
+Vercel tự triển khai nhánh `main`. Bản GitHub Pages cũ đã ngừng cập nhật. Nhật ký khách trên Vercel, GitHub Pages và localhost được lưu riêng. Để xem lại các buổi đã ghi, mở đúng địa chỉ và trình duyệt đã dùng trước đó.
 
 Chạy `npm ci` rồi `npm run dev` để phát triển. Dùng `npm run build` và `npm run preview -- --host 127.0.0.1` để chạy bản PWA tại http://127.0.0.1:43187. Khi bản preview đang chạy, chạy `npm test` với Google Chrome đã cài để thử luồng ghi tập và tải lại ngoại tuyến trong hồ sơ tạm.
 
