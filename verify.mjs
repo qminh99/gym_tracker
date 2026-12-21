@@ -52,7 +52,7 @@ try {
   }
   await scroll("Kg", 42);
   await expectValue("Kg", 42);
-  assert.equal(await page.getByRole("spinbutton").count(), 2);
+  assert.equal(await page.getByRole("spinbutton").count(), 3);
   await click("Tăng Rep");
   await expectValue("Rep", 11);
   await page.screenshot({ path: "/tmp/wheel.png" });
@@ -66,6 +66,10 @@ try {
   await click("Thêm Custom row");
   await page.getByText("Custom row", { exact: true }).waitFor();
   await click("DB curl set 1");
+  await click("Tăng Thập phân");
+  await expectValue("Thập phân", 0.5);
+  await click("Giảm Thập phân");
+  await expectValue("Thập phân", 0);
   await click("Tăng Kg");
   await expectValue("Kg", 1);
   await click("Xong");
@@ -152,9 +156,14 @@ try {
   await plan();
   assert.equal(
     await page.locator(".logset div button").first().innerText(),
-    "33 × 9",
+    "32.5 × 9",
   );
   await page.getByText("32.5 kg × 9", { exact: true }).waitFor();
+  await click("Lat pulldown set 1");
+  await expectValue("Kg", 32);
+  await expectValue("Thập phân", 0.5);
+  await click("Xong");
+  assert.equal(await page.locator(".logset div button").first().innerText(), "32.5 × 9");
   await cancel();
   await page.evaluate(() => {
     const data = JSON.parse(localStorage.getItem("replog-v1"));

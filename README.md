@@ -10,7 +10,7 @@ Chạy `npm ci` rồi `npm run dev` để phát triển. Dùng `npm run build` v
 
 Để cài trên điện thoại, phục vụ nội dung thư mục `dist` tại thư mục gốc của một website HTTPS. Mở trang khi có mạng lần đầu. Trên Safari của iPhone, dùng Chia sẻ → Thêm vào Màn hình chính. Trên Chrome Android, dùng menu cài đặt ứng dụng.
 
-Nhật ký khách chỉ lưu trong localStorage theo thiết bị, trình duyệt và địa chỉ trang (gồm cổng). Xoá dữ liệu trang sẽ xoá nhật ký. Chạm vào số của set để cuộn chọn tạ và rep. Tạ tăng theo nấc 1 kg. Mức tạ cũ được giữ nguyên trong lịch sử và làm tròn khi điền vào buổi mới. Mức tạ vừa chọn được điền vào các set sau còn trống. Với superset, chỉnh từng bài rồi đánh dấu cả vòng. Đánh dấu từng set đã xong, sau đó chọn Hoàn thành và Lưu buổi tập. Tên bài dùng để đối chiếu các lần tập, kể cả khi đổi mẫu. Đổi tên bài sẽ tạo một chuỗi theo dõi mới.
+Nhật ký khách chỉ lưu trong localStorage theo thiết bị, trình duyệt và địa chỉ trang (gồm cổng). Xoá dữ liệu trang sẽ xoá nhật ký. Chạm vào số của set để cuộn chọn tạ và rep. Chọn số kg nguyên rồi chọn 0.0 hoặc 0.5 ở cột Thập phân. Cột Lần trước lấy lần gần nhất đã tập từng bài. Dấu — nghĩa là chưa có số liệu cho set đó. Mức tạ vừa chọn được điền vào các set sau còn trống. Với superset, chỉnh từng bài rồi đánh dấu cả vòng. Đánh dấu từng set đã xong, sau đó chọn Hoàn thành và Lưu buổi tập. Tên bài dùng để đối chiếu các lần tập, kể cả khi đổi mẫu. Đổi tên bài sẽ tạo một chuỗi theo dõi mới.
 
 ## Tiến độ
 

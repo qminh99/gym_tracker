@@ -70,8 +70,9 @@ export const goal = (x) =>
       (x.side ? "/bên" : " " + (x.unit || "rep"));
 export const showSet = (x, s) =>
   (x.body ? "" : s.kg + " kg" + (x.assist ? " hỗ trợ" : "") + " × ") +
-  s.reps +
-  (x.side ? "/bên" : x.unit ? " " + x.unit : x.body ? " rep" : "");
+  (s.reps == null ? "—" : s.reps +
+    (x.side ? "/bên" : x.unit ? " " + x.unit : x.body ? " rep" : "")) +
+  (s.note ? " (" + s.note + ")" : "");
 export function separate(plan) {
   return plan.items.flatMap((x) =>
     x.pair
@@ -101,7 +102,7 @@ export function exercise(item, history, day) {
   const first = prev(item.name),
     second = item.pair ? prev(item.pair) : [];
   const values = (s) => ({
-    kg: Math.round(s?.kg || 0),
+    kg: Number(s?.kg || 0),
     reps: Number(s?.reps ?? (item.effort ? 0 : item.reps)),
   });
   return {

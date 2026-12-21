@@ -2,11 +2,11 @@ import React, { useState, useRef, useEffect } from "react";
 import { Minus, Plus } from "lucide-react";
 
 function Wheel({ spec, value, change }) {
-  const { label, min = 0, max } = spec;
+  const { label, min = 0, max, step = 1 } = spec;
   const ref = useRef(null);
-  const index = value - min;
-  const end = max - min;
-  const at = (i) => i + min;
+  const index = (value - min) / step;
+  const end = (max - min) / step;
+  const at = (i) => i * step + min;
   const move = (i) => {
     ref.current.scrollTop = Math.max(0, Math.min(end, i)) * 44;
   };
@@ -23,7 +23,7 @@ function Wheel({ spec, value, change }) {
           style={{ top: (i + 2) * 44 }}
           onClick={() => move(i)}
         >
-          {at(i)}
+          {spec.decimal ? at(i).toFixed(1) : at(i)}
         </div>,
       );
     }
@@ -93,12 +93,13 @@ function Wheel({ spec, value, change }) {
 }
 export function Picker({ fields, save }) {
   const [values, set] = useState(fields.map((f) => f.value));
+  const result = fields[0]?.weight ? [values[0] + values[1], values[2]] : values;
   return (
     <>
       {fields[0]?.weight && (
         <div className="summary">
-          {values[0].toLocaleString("vi-VN")} kg × {values[1]}{" "}
-          {fields[1].label.toLowerCase()}
+          {result[0].toLocaleString("vi-VN")} kg × {result[1]}{" "}
+          {fields[2].label.toLowerCase()}
         </div>
       )}
       <div className="wheels">
@@ -114,7 +115,7 @@ export function Picker({ fields, save }) {
       <button
         type="button"
         className="primary w-full mt-4"
-        onClick={() => save(values)}
+        onClick={() => save(result)}
       >
         Xong
       </button>
@@ -122,7 +123,7 @@ export function Picker({ fields, save }) {
   );
 }
 export function setFields(x, s) {
-  const kg = Math.round(s.kg || 0);
+  const kg = Math.round(Number(s.kg || 0) * 2) / 2;
   return [
     ...(x.body
       ? []
@@ -130,8 +131,15 @@ export function setFields(x, s) {
           {
             weight: true,
             label: x.assist ? "Kg hỗ trợ" : "Kg",
-            max: Math.max(500, kg),
-            value: kg,
+            max: Math.max(500, Math.floor(kg)),
+            value: Math.floor(kg),
+          },
+          {
+            decimal: true,
+            label: "Thập phân",
+            step: 0.5,
+            max: 0.5,
+            value: kg % 1,
           },
         ]),
     {
